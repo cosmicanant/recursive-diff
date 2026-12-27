@@ -110,6 +110,25 @@ describe('diff tests', () => {
     assert.equal(b.b, c.b);
   });
 
+  it('visits both existing and newly added objects at the first level', () => {
+    const before = { '/hello': {} };
+    const after = { '/hello': { leaf: true }, '/drafts': { leaf: true } };
+    const changes = diff.getDiff(before, after);
+    const visited = [];
+    const result = diff.applyDiff(before, changes, (value) => visited.push(value));
+    assert.deepStrictEqual(visited, [result['/hello'], result['/drafts']]);
+    assert.strictEqual(visited[1], result['/drafts']);
+  });
+
+  it('visits the path and the replacement array, but skips primitive leaves', () => {
+    const before = { parent: { items: null }, count: 0 };
+    const after = { parent: { items: [1] }, count: 1 };
+    const visited = [];
+    const changes = diff.getDiff(before, after);
+    const result = diff.applyDiff(before, changes, (value) => visited.push(value));
+    assert.deepStrictEqual(visited, [result.parent, result.parent.items]);
+  });
+
   it('testing visitor callback', () => {
     // TODO: use sinon.spy to count function call
     a = {
