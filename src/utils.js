@@ -39,6 +39,9 @@ function setValueByPath(x, path = [], value, visitorCallback) {
       }
     } else {
       val[key] = value;
+      if (visitorCallback && (isIterableObject(value) || isArray(value))) {
+        visitorCallback(value);
+      }
     }
   }
   return x;
